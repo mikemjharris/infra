@@ -221,7 +221,7 @@ module "personal" {
   # Never cached: the API and every section's pages, which need a session.
   # Only the sign-in page and its script and styles use the default cache.
   # A new section adds its folder here.
-  uncached_paths = ["/api/*", "/health/*", "/e2e/*", "/german/*"]
+  uncached_paths = ["/api/*", "/health/*", "/e2e/*", "/german/*", "/house/*"]
 
   # A new name: nothing to overwrite.
   serve_dns = true
