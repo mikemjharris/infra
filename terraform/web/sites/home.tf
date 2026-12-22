@@ -189,9 +189,8 @@ module "home" {
   domain_names = ["home.${var.domain}"]
   zone_id      = data.aws_route53_zone.main.zone_id
 
-  # Empty until the first image is in the repository this creates (the app's CI pushes it); then set it here
-  # once, and later deploys come from the app's repo while Terraform ignores them.
-  image_uri = ""
+  # The first image, pushed by the app's CI; later deploys come from the app's repo while Terraform ignores them.
+  image_uri = "702167621683.dkr.ecr.eu-west-2.amazonaws.com/home:fd7bdcae3eb405cc105e08bc33f089e02c493505"
 
   memory_mb       = 512
   timeout_seconds = 30
