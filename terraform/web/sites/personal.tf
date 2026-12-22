@@ -214,7 +214,7 @@ module "personal" {
     TELEGRAM_TOKEN_PARAM = "/personal/telegram-bot-token"
     GERMAN_TOKEN_PARAM   = "/personal/german-bot-token"
     # Mike's sections; the household's (money for the joint account) are on home.tf's site.
-    SECTIONS = "health,german,house,e2e"
+    SECTIONS = "health,german,house,money,e2e"
   }
 
   # A new site, so CloudFront sends the header from the start.
@@ -223,7 +223,7 @@ module "personal" {
   # Never cached: the API and every section's pages, which need a session.
   # Only the sign-in page and its script and styles use the default cache.
   # A new section adds its folder here.
-  uncached_paths = ["/api/*", "/health/*", "/e2e/*", "/german/*", "/house/*"]
+  uncached_paths = ["/api/*", "/health/*", "/e2e/*", "/german/*", "/house/*", "/money/*"]
 
   # A new name: nothing to overwrite.
   serve_dns = true
@@ -243,7 +243,7 @@ data "aws_iam_policy_document" "personal_table" {
 
   statement {
     actions   = ["s3:GetObject", "s3:PutObject"]
-    resources = ["${aws_s3_bucket.personal_media.arn}/media/*", "${aws_s3_bucket.personal_media.arn}/e2e/*"]
+    resources = ["${aws_s3_bucket.personal_media.arn}/media/*", "${aws_s3_bucket.personal_media.arn}/e2e/*", "${aws_s3_bucket.personal_media.arn}/statements/*"]
   }
 
   # The /e2e/ section lists its walkthroughs (e2e/<app>/<feature>/<run>/).
