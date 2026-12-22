@@ -213,6 +213,8 @@ module "personal" {
     # Read at run time, so the token never sits in Terraform state or plans.
     TELEGRAM_TOKEN_PARAM = "/personal/telegram-bot-token"
     GERMAN_TOKEN_PARAM   = "/personal/german-bot-token"
+    # Mike's sections; the household's (money for the joint account) are on home.tf's site.
+    SECTIONS = "health,german,house,e2e"
   }
 
   # A new site, so CloudFront sends the header from the start.
