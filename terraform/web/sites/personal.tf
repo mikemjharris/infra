@@ -223,7 +223,8 @@ module "personal" {
   # Never cached: the API and every section's pages, which need a session.
   # Only the sign-in page and its script and styles use the default cache.
   # A new section adds its folder here.
-  uncached_paths = ["/api/*", "/health/*", "/e2e/*", "/german/*", "/house/*", "/money/*", "/admin/*"]
+  # /mcp, /oauth/* and /.well-known/*: the app's MCP endpoint and its OAuth sign-in (POSTs, never cached).
+  uncached_paths = ["/api/*", "/health/*", "/e2e/*", "/german/*", "/house/*", "/money/*", "/admin/*", "/mcp", "/oauth/*", "/.well-known/*"]
 
   # A new name: nothing to overwrite.
   serve_dns = true
