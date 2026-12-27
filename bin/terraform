@@ -4,7 +4,9 @@
 #
 #   cd terraform/org && ../../bin/terraform plan
 #   aws-vault exec management -- bin/terraform plan   (credentials from aws-vault)
-#   TF_VERSION=1.18.0 bin/terraform version           (try another version)
+#
+# The version and the image digest are pinned; so are required_version in each
+# layer and TF_VERSION in the CI workflow. To upgrade, change all of them together.
 #
 # AWS credentials, in order:
 #   1. already in the environment (aws-vault exec, CI), used as they are;
@@ -14,7 +16,8 @@
 # ~/.aws is never mounted into the container.
 set -euo pipefail
 
-TF_VERSION="${TF_VERSION:-1.17.1}"
+TF_VERSION="1.17.1"
+TF_IMAGE="hashicorp/terraform:$TF_VERSION@sha256:a5d5a5a892c98f60fcbfa81eac2a40fc19e7b3fa7719bccae10ff6111d22524a"
 
 repo_root="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 rel_dir="$(realpath --relative-to="$repo_root" "$PWD")"
@@ -73,4 +76,4 @@ exec docker run --rm "${tty_flags[@]}" \
   -v "$repo_root:/workspace" \
   -v "$plugin_cache:/plugin-cache" \
   -w "/workspace/$rel_dir" \
-  "hashicorp/terraform:$TF_VERSION" "$@"
+  "$TF_IMAGE" "$@"
