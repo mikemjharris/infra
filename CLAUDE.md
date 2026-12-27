@@ -12,7 +12,11 @@ how changes reach production.
 
 ## Running Terraform
 
-- Always use `bin/terraform` (pinned Docker image), never a local `terraform`. Run it from inside the layer's
+- Always use `bin/terraform` (pinned Docker image), never a local `terraform`.
+- Versions are pinned: Terraform (`bin/terraform` version and image digest, `required_version` in each layer,
+  `TF_VERSION` in the workflow), providers (the committed `.terraform.lock.hcl` files; CI runs
+  `init -lockfile=readonly`) and the workflow's actions (full commit SHAs, tag in a comment). Upgrade on purpose,
+  in its own PR, changing every place together. Run it from inside the layer's
   folder; it picks the AWS profile from the nearest `.aws-profile`.
 - Credentials: `aws sso login --sso-session mikemjharris` (add `--use-device-code --no-browser` on a headless
   machine). `terraform/github` also needs `gh auth login`.
