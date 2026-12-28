@@ -55,22 +55,75 @@ resource "aws_s3_bucket_ownership_controls" "backups" {
   }
 }
 
-# Daily backups of a few MB each: keep 90 days.
+# backup.sh files each night's backup under a tier, and each tier keeps its own copies:
+#   homeassistant/daily/    every other night, kept 7 days
+#   homeassistant/weekly/   Sundays, kept 5 weeks
+#   homeassistant/monthly/  the 1st of each month, kept a year
+# Backups from before the tiers (homeassistant/2026-...) keep the old 90 days and age out.
+# Expired backups stay recoverable as noncurrent versions for 7 more days.
 resource "aws_s3_bucket_lifecycle_configuration" "backups" {
   bucket = aws_s3_bucket.backups.id
 
   rule {
-    id     = "expire"
+    id     = "daily"
     status = "Enabled"
 
-    filter {}
+    filter {
+      prefix = "${local.backup_prefix}daily/"
+    }
+
+    expiration {
+      days = 7
+    }
+  }
+
+  rule {
+    id     = "weekly"
+    status = "Enabled"
+
+    filter {
+      prefix = "${local.backup_prefix}weekly/"
+    }
+
+    expiration {
+      days = 35
+    }
+  }
+
+  rule {
+    id     = "monthly"
+    status = "Enabled"
+
+    filter {
+      prefix = "${local.backup_prefix}monthly/"
+    }
+
+    expiration {
+      days = 365
+    }
+  }
+
+  rule {
+    id     = "before-tiers"
+    status = "Enabled"
+
+    filter {
+      prefix = "${local.backup_prefix}20"
+    }
 
     expiration {
       days = 90
     }
+  }
+
+  rule {
+    id     = "cleanup"
+    status = "Enabled"
+
+    filter {}
 
     noncurrent_version_expiration {
-      noncurrent_days = 30
+      noncurrent_days = 7
     }
 
     abort_incomplete_multipart_upload {
